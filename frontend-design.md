@@ -1,8 +1,8 @@
-# Frontend Design and Architecture — MERN Comeback
+# Frontend Design and Architecture — TaskFlow MERN
 
 ## 1. Project overview
 
-The frontend is the React application for the MERN Comeback Task Management project. It provides administrator and employee experiences, authentication and password recovery, project and task workflows, task details, employee management, and profile-related functionality.
+The frontend is the React application for the TaskFlow task management project. It provides administrator and employee experiences, authentication and password recovery, project and task workflows, task details, employee management, and profile-related functionality.
 
 The implementation uses React, React Router, Axios service modules, React Context for authentication and theme state, Bootstrap/Bootstrap Icons, and page-specific CSS.
 
@@ -261,7 +261,19 @@ The frontend `.env` uses the React API URL variable:
 REACT_APP_API_URL=http://localhost:4000
 ```
 
-For deployment, set it to the deployed backend origin and rebuild the frontend. Do not place backend-only secrets such as `JWT_SECRET`, SMTP passwords, or MongoDB credentials in React environment variables.
+For deployment, set it to the deployed backend origin and rebuild the frontend. For example:
+
+```env
+REACT_APP_API_URL=https://<your-render-domain>.onrender.com
+```
+
+The Render backend should separately define:
+
+```env
+FRONTEND_URL=https://<your-vercel-domain>.vercel.app
+```
+
+Do not place backend-only secrets such as `JWT_SECRET`, SMTP passwords, or MongoDB credentials in React environment variables.
 
 ## 11. Deployment checklist
 
@@ -278,6 +290,8 @@ For deployment, set it to the deployed backend origin and rebuild the frontend. 
 - [ ] Light/dark themes are tested across the main pages.
 - [ ] Responsive layouts are checked.
 - [ ] The production frontend uses the deployed API URL.
+- [ ] The production Vercel URL is allowed by the backend CORS configuration.
+- [ ] The frontend deployment has been redeployed after changing `REACT_APP_API_URL`.
 - [ ] No credentials, active tokens, or private secrets are committed.
 
 ## 12. Scope and accuracy

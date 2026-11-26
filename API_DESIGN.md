@@ -1,8 +1,8 @@
-# MERN Comeback — API Design
+# TaskFlow MERN — API Design
 
 ## 1. Overview
 
-MERN Comeback is a MERN-stack task management application with administrator and employee roles. Its current feature set includes authentication, employee administration, projects and project membership, task assignment and status updates, task comments, password recovery, and profile-update requests.
+TaskFlow is a MERN-stack task management application with administrator and employee roles. Its current feature set includes authentication, employee administration, projects and project membership, task assignment and status updates, task comments, password recovery, and profile-update requests.
 
 This document is updated from the route files supplied for review. The HTTP paths below include the router prefix where it is confirmed. For task, task-comment, and user routes, check the corresponding `app.use(...)` statements in `server.js` before treating the displayed full paths as final; the uploaded router files define the route suffixes, not their mount prefixes.
 
@@ -28,6 +28,7 @@ The existing middleware folder is spelled `middlewear`. Keep that spelling in `r
 
 - Local API origin: `http://localhost:4000`
 - Frontend API setting: `REACT_APP_API_URL=http://localhost:4000`
+- Production frontend origin: configure `FRONTEND_URL` on Render with the deployed Vercel URL.
 - Protected endpoints expect a Bearer token:
 
 ```http
@@ -181,10 +182,24 @@ The frontend uses:
 REACT_APP_API_URL=http://localhost:4000
 ```
 
+Production deployment values should be configured in the hosting dashboards, not committed to Git:
+
+```env
+# Render backend
+FRONTEND_URL=https://<your-vercel-domain>.vercel.app
+
+# Vercel frontend
+REACT_APP_API_URL=https://<your-render-domain>.onrender.com
+```
+
 Use the actual variable names expected by `server.js`, the database config, and the mail transporter. Do not commit `.env` files or expose backend secrets in React `REACT_APP_*` variables.
 
 ## 11. Deployment checklist
 
+- [ ] Render service is deployed from the repository `backend` root directory.
+- [ ] Render uses `npm install` as the build command and `npm start` as the start command.
+- [ ] Render service exposes a working `/health` endpoint.
+- [ ] Vercel frontend uses the current Render API URL.
 - [ ] `.env` and `node_modules` are excluded from Git.
 - [ ] MongoDB production access and credentials are configured.
 - [ ] Production CORS allows the intended frontend origin.
