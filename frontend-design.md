@@ -264,7 +264,7 @@ REACT_APP_API_URL=http://localhost:4000
 For deployment, set it to the deployed backend origin and rebuild the frontend. For example:
 
 ```env
-REACT_APP_API_URL=https://<your-render-domain>.onrender.com
+REACT_APP_API_URL= https://taskflow-api-nc1l.onrender.com
 ```
 
 The Render backend should separately define:
@@ -294,6 +294,18 @@ Do not place backend-only secrets such as `JWT_SECRET`, SMTP passwords, or Mongo
 - [ ] The frontend deployment has been redeployed after changing `REACT_APP_API_URL`.
 - [ ] No credentials, active tokens, or private secrets are committed.
 
-## 12. Scope and accuracy
+## 12. Recruiter demo access
+
+Provide a separate demo account with fake/sample data and limited permissions. Never publish a personal account, an SMTP password, a JWT secret, or a MongoDB connection string in this document or in the frontend bundle.
+
+```text
+Email: <demo-account-email>
+Password: <demo-account-password>
+Role: employee or restricted demo role
+```
+
+The forgot-password flow requires the backend SMTP environment variables. If email is not enabled on the deployed demo, document it as unavailable rather than asking recruiters to depend on it.
+
+## 13. Scope and accuracy
 
 This document's file tree is based on the supplied screenshots. The screenshots do not expose file contents, exact React route paths, every utility file, or the contents of `App.js`; those details should be confirmed from the source before adding them to formal documentation.

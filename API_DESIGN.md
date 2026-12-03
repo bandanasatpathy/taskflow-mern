@@ -173,7 +173,12 @@ PORT=4000
 MONGO_URI=<MongoDB connection string>
 JWT_SECRET=<long random secret>
 FRONTEND_URL=<deployed frontend origin>
-SMTP_FROM=<configured sender address>
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<SMTP sender email>
+SMTP_PASS=<SMTP app password>
+EMAIL_FROM=<sender email>
 ```
 
 The frontend uses:
@@ -186,10 +191,16 @@ Production deployment values should be configured in the hosting dashboards, not
 
 ```env
 # Render backend
-FRONTEND_URL=https://<your-vercel-domain>.vercel.app
+FRONTEND_URL=https://taskflow-frontend-bandana.vercel.app
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<configured in Render only>
+SMTP_PASS=<configured in Render only>
+EMAIL_FROM=<sender email configured in Render>
 
 # Vercel frontend
-REACT_APP_API_URL=https://<your-render-domain>.onrender.com
+REACT_APP_API_URL=https://taskflow-api-nc1l.onrender.com
 ```
 
 Use the actual variable names expected by `server.js`, the database config, and the mail transporter. Do not commit `.env` files or expose backend secrets in React `REACT_APP_*` variables.
@@ -200,10 +211,14 @@ Use the actual variable names expected by `server.js`, the database config, and 
 - [ ] Render uses `npm install` as the build command and `npm start` as the start command.
 - [ ] Render service exposes a working `/health` endpoint.
 - [ ] Vercel frontend uses the current Render API URL.
+- [ ] Public API URL: `https://taskflow-api-nc1l.onrender.com`.
+- [ ] Public frontend URL: `https://taskflow-frontend-bandana.vercel.app`.
 - [ ] `.env` and `node_modules` are excluded from Git.
 - [ ] MongoDB production access and credentials are configured.
 - [ ] Production CORS allows the intended frontend origin.
 - [ ] Password-reset links use the deployed frontend URL.
+- [ ] SMTP credentials and `EMAIL_FROM` are configured in Render.
+- [ ] The SMTP provider allows the configured sender address.
 - [ ] React is built with the deployed backend URL.
 - [ ] Bootstrap admin is protected as a one-time setup.
 - [ ] `PUT /updateUser/:id` authorization is reviewed and corrected if necessary.
@@ -221,3 +236,15 @@ The project notes contain this collection link:
 [Open the Task Management API collection](https://winter-flare-177957.postman.co/workspace/My-Workspace~eb81a912-e8e9-4eaf-87f2-2b59b3c9f26f/collection/16972029-d5d54be2-143c-4959-b075-97b3b38c05ac?action=share&source=copy-link&creator=16972029)
 
 Before sharing it, remove real credentials, active JWTs, reset tokens, and production secrets.
+
+## 13. Recruiter demo access
+
+Share a dedicated demo account with sample data only. Do not publish a real personal account, SMTP credentials, database credentials, JWT secrets, or an unrestricted production administrator account.
+
+```text
+Email: <demo-account-email>
+Password: <demo-account-password>
+Role: employee or restricted demo role
+```
+
+Password reset email delivery depends on the production Resend configuration. If email delivery is intentionally disabled for the public demo, state that clearly instead of presenting forgot-password as a guaranteed demo feature.
