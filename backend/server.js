@@ -17,6 +17,15 @@ app.use(
 
 app.use(express.json());
 
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    name: "TaskFlow API",
+    message: "TaskFlow backend is live. Use /health to check service status.",
+    documentation: "https://github.com/bandanasatpathy/taskflow-mern",
+  });
+});
+
 app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
