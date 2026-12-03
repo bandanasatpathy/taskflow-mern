@@ -7,9 +7,15 @@ const crypto = require("crypto");
 const PasswordReset = require("../models/passwordReset.model");
 const nodemailer = require("nodemailer");
 
-const { Resend } = require("resend");
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+const mailTransporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: String(process.env.SMTP_SECURE).toLowerCase() === "true",
+    auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+    },
+});
 
 const bootstrapAdmin = async (req, res) => {
 
@@ -697,18 +703,16 @@ const forgotPassword = async (req, res) => {
         // SEND EMAIL
         // ========================================
 
-const { data, error } = await resend.emails.send({
-    from: process.env.EMAIL_FROM,
-    to: [user.email],
-    subject: "Reset your Task Management password",
-
+await mailTransporter.sendMail({
+    from: process.env.EMAIL_FROM || process.env.SMTP_USER,
+    to: user.email,
+    subject: "Reset your TaskFlow password",
     text:
         `You requested a password reset.\n\n` +
         `Click the following link to reset your password:\n\n` +
         `${resetUrl}\n\n` +
         `This link will expire in 15 minutes.\n\n` +
         `If you did not request this, you can safely ignore this email.`,
-
     html: `
         <div style="
             font-family: Arial, sans-serif;
@@ -761,12 +765,7 @@ const { data, error } = await resend.emails.send({
     `
 });
 
-if (error) {
-    console.error("Resend email error:", error);
-    throw new Error("Unable to send password reset email.");
-}
-
-console.log("Password reset email sent:", data);
+console.log("Password reset email sent:", user.email);
 
 
         return res.status(200).json({
