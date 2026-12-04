@@ -5,17 +5,6 @@ const Auth = require('../models/auth.model');
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const PasswordReset = require("../models/passwordReset.model");
-const nodemailer = require("nodemailer");
-
-const mailTransporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: String(process.env.SMTP_SECURE).toLowerCase() === "true",
-    auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-    },
-});
 
 const bootstrapAdmin = async (req, res) => {
 
@@ -710,17 +699,33 @@ const forgotPassword = async (req, res) => {
         // SEND EMAIL
         // ========================================
 
-await mailTransporter.sendMail({
-    from: process.env.EMAIL_FROM || process.env.SMTP_USER,
-    to: user.email,
+if (!process.env.BREVO_API_KEY || !process.env.EMAIL_FROM) {
+    console.error("[Password reset] Email configuration missing:", {
+        brevoApiKeyConfigured: Boolean(process.env.BREVO_API_KEY),
+        senderConfigured: Boolean(process.env.EMAIL_FROM)
+    });
+    throw new Error("Brevo email configuration is missing.");
+}
+
+const mailResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+        "api-key": process.env.BREVO_API_KEY,
+        "content-type": "application/json",
+        "accept": "application/json"
+    },
+    signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({
+    sender: { email: process.env.EMAIL_FROM, name: "TaskFlow" },
+    to: [{ email: user.email }],
     subject: "Reset your TaskFlow password",
-    text:
+    textContent:
         `You requested a password reset.\n\n` +
         `Click the following link to reset your password:\n\n` +
         `${resetUrl}\n\n` +
         `This link will expire in 15 minutes.\n\n` +
         `If you did not request this, you can safely ignore this email.`,
-    html: `
+    htmlContent: `
         <div style="
             font-family: Arial, sans-serif;
             max-width: 600px;
@@ -770,9 +775,22 @@ await mailTransporter.sendMail({
 
         </div>
     `
+    })
 });
 
-console.log("Password reset email sent:", user.email);
+if (!mailResponse.ok) {
+    const details = await mailResponse.json().catch(() => ({}));
+    // Provider messages can contain addresses or request data; log only known codes.
+    const code = typeof details.code === "string" && /^[a-z0-9_-]{1,80}$/i.test(details.code)
+        ? details.code : "unknown";
+    console.error("[Brevo] Email request rejected:", {
+        httpStatus: mailResponse.status,
+        providerCode: code
+    });
+    throw new Error("Brevo rejected the password reset email.");
+}
+
+console.log("[Password reset] Brevo accepted the email request.");
 
 
         return res.status(200).json({
@@ -786,10 +804,11 @@ console.log("Password reset email sent:", user.email);
 
     } catch (error) {
 
-        console.error(
-            "Forgot password error:",
-            error.message
-        );
+        console.error("[Password reset] Request failed:", {
+            type: error.name,
+            message: error.message,
+            causeCode: error.cause?.code
+        });
 
         return res.status(500).json({
             status: "error",
