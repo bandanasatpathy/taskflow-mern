@@ -4,7 +4,7 @@
 
 TaskFlow is a MERN-stack task management application with administrator and employee roles. Its current feature set includes authentication, employee administration, projects and project membership, task assignment and status updates, task comments, password recovery, and profile-update requests.
 
-This document is updated from the route files supplied for review. The HTTP paths below include the router prefix where it is confirmed. For task, task-comment, and user routes, check the corresponding `app.use(...)` statements in `server.js` before treating the displayed full paths as final; the uploaded router files define the route suffixes, not their mount prefixes.
+The API is implemented in `backend/server.js`. It uses MongoDB for users, authentication records, password-reset records, projects, tasks, and task comments.
 
 ## 2. Backend structure
 
@@ -28,6 +28,7 @@ The existing middleware folder is spelled `middlewear`. Keep that spelling in `r
 
 - Local API origin: `http://localhost:4000`
 - Frontend API setting: `REACT_APP_API_URL=http://localhost:4000`
+- Production API origin: `https://taskflow-api-nc1l.onrender.com`
 - Production frontend origin: configure `FRONTEND_URL` on Render with the deployed Vercel URL.
 - Protected endpoints expect a Bearer token:
 
@@ -39,7 +40,14 @@ Content-Type: application/json
 - JSON is used for the request and response bodies unless an endpoint specifies otherwise.
 - In production, the frontend must use the deployed backend origin rather than `localhost`.
 
-## 4. Authentication routes
+## 4. Public service endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | Returns the public TaskFlow API status message |
+| `GET` | `/health` | Render health check |
+
+## 5. Authentication routes
 
 Router file: `auth.route.js`. The paths below assume it is mounted at `/auth`.
 
@@ -57,7 +65,7 @@ The implementation discussed for this project creates a random reset token, stor
 
 **Deployment warning:** `bootstrapAdmin` is registered without authentication in the uploaded route file. Ensure the controller only permits a safe initial bootstrap (for example, only when no administrator exists), or disable/remove the endpoint after setup.
 
-## 5. User and employee routes
+## 6. User and employee routes
 
 Router file: `user.routes.js`. The paths below show the suffixes registered by the router; the full URL depends on its `app.use(...)` mount in `server.js`.
 
@@ -77,7 +85,7 @@ Router file: `user.routes.js`. The paths below show the suffixes registered by t
 
 The comment above `PUT /updateUser/:id` says “Update a user”, but this route has only `authMiddleware`, unlike the adjacent admin-only user-management routes. If only admins should update other users, add `adminOnly` to this route and ensure the controller does not permit privilege escalation. If employees can update only their own allowed fields, enforce that ownership and field allowlist in the controller.
 
-## 6. Project routes
+## 7. Project routes
 
 Confirmed mount from the current project setup: `/auth/projects`. Router file: `project.route.js`.
 
@@ -112,7 +120,7 @@ Example create request:
 }
 ```
 
-## 7. Task routes
+## 8. Task routes
 
 Router file: `task.route.js`. The route suffixes are confirmed below. The supplied files do not include `server.js`, so verify the router mount prefix there. In the table, `<TASK_BASE>` means the mount prefix configured for `taskRoutes`.
 
@@ -143,7 +151,7 @@ Expected UI values:
 - Status: `pending`, `in-progress`, `completed`
 - Priority: `low`, `medium`, `high`
 
-## 8. Task-comment routes
+## 9. Task-comment routes
 
 Router file: `taskComment.route.js`. The mount prefix is not provided in the uploaded files; use `<COMMENT_BASE>` until verified in `server.js`.
 
@@ -154,7 +162,7 @@ Router file: `taskComment.route.js`. The mount prefix is not provided in the upl
 
 Authentication is applied at the route level, but the uploaded route file does not show role/ownership middleware. The controllers should verify that the current user is allowed to view/comment on the task before returning or creating comments.
 
-## 9. Middleware responsibilities
+## 10. Middleware responsibilities
 
 - `authMiddleware`: validates the Bearer token/session and sets the authenticated user context.
 - `adminOnly`: restricts the route to administrators.
@@ -164,7 +172,7 @@ Authentication is applied at the route level, but the uploaded route file does n
 
 Frontend route guards are not a substitute for server-side authorization.
 
-## 10. Environment variables
+## 11. Environment variables
 
 Names used or discussed in this project include:
 
@@ -205,7 +213,7 @@ REACT_APP_API_URL=https://taskflow-api-nc1l.onrender.com
 
 Use the actual variable names expected by `server.js`, the database config, and the mail transporter. Do not commit `.env` files or expose backend secrets in React `REACT_APP_*` variables.
 
-## 11. Deployment checklist
+## 12. Deployment checklist
 
 - [ ] Render service is deployed from the repository `backend` root directory.
 - [ ] Render uses `npm install` as the build command and `npm start` as the start command.
@@ -229,7 +237,7 @@ Use the actual variable names expected by `server.js`, the database config, and 
 - [ ] Login, logout, password reset, and token invalidation are tested.
 - [ ] The deployed app is tested end to end.
 
-## 12. Postman collection
+## 13. Postman collection
 
 The project notes contain this collection link:
 
@@ -237,14 +245,18 @@ The project notes contain this collection link:
 
 Before sharing it, remove real credentials, active JWTs, reset tokens, and production secrets.
 
-## 13. Recruiter demo access
+## 14. Recruiter demo access
 
-Share a dedicated demo account with sample data only. Do not publish a real personal account, SMTP credentials, database credentials, JWT secrets, or an unrestricted production administrator account.
+Share two dedicated demo accounts with sample data only. Do not publish a real personal account, SMTP credentials, database credentials, JWT secrets, or an unrestricted production administrator account.
 
 ```text
-Email: <demo-account-email>
-Password: <demo-account-password>
-Role: employee or restricted demo role
+Admin email: taskflow.admin@example.com
+Admin password: TaskFlowAdmin@2026!
+Admin role: admin
+
+Employee email: taskflow.employee@example.com
+Employee password: TaskFlowEmployee@2026!
+Employee role: employee
 ```
 
-Password reset email delivery depends on the production Resend configuration. If email delivery is intentionally disabled for the public demo, state that clearly instead of presenting forgot-password as a guaranteed demo feature.
+Create the initial admin through the bootstrap flow, then create the employee through the admin user-creation screen. Use sample data only. The admin account should be used only to demonstrate admin screens and should not contain real production data. Password reset is not part of these public demo accounts because the example addresses are not real inboxes.

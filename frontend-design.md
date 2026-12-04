@@ -264,13 +264,13 @@ REACT_APP_API_URL=http://localhost:4000
 For deployment, set it to the deployed backend origin and rebuild the frontend. For example:
 
 ```env
-REACT_APP_API_URL= https://taskflow-api-nc1l.onrender.com
+REACT_APP_API_URL=https://taskflow-api-nc1l.onrender.com
 ```
 
 The Render backend should separately define:
 
 ```env
-FRONTEND_URL=https://<your-vercel-domain>.vercel.app
+FRONTEND_URL=https://taskflow-frontend-bandana.vercel.app
 ```
 
 Do not place backend-only secrets such as `JWT_SECRET`, SMTP passwords, or MongoDB credentials in React environment variables.
@@ -296,15 +296,19 @@ Do not place backend-only secrets such as `JWT_SECRET`, SMTP passwords, or Mongo
 
 ## 12. Recruiter demo access
 
-Provide a separate demo account with fake/sample data and limited permissions. Never publish a personal account, an SMTP password, a JWT secret, or a MongoDB connection string in this document or in the frontend bundle.
+Provide separate admin and employee demo accounts with fake/sample data. Never publish a personal account, an SMTP password, a JWT secret, or a MongoDB connection string in this document or in the frontend bundle.
 
 ```text
-Email: <demo-account-email>
-Password: <demo-account-password>
-Role: employee or restricted demo role
+Admin email: taskflow.admin@example.com
+Admin password: TaskFlowAdmin@2026!
+Admin role: admin
+
+Employee email: taskflow.employee@example.com
+Employee password: TaskFlowEmployee@2026!
+Employee role: employee
 ```
 
-The forgot-password flow requires the backend SMTP environment variables. If email is not enabled on the deployed demo, document it as unavailable rather than asking recruiters to depend on it.
+Create the admin through the bootstrap flow and create the employee from the admin user-creation screen. Password reset is unavailable for these demo accounts because the example emails are not real inboxes.
 
 ## 13. Scope and accuracy
 
