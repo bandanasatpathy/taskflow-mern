@@ -417,6 +417,13 @@ const loginUser = async (req, res) => {
 
         }
 
+        if (!user.isActive) {
+            return res.status(403).json({
+                status: "error",
+                message: "Your account is inactive. Please contact an administrator."
+            });
+        }
+
         const token = jwt.sign(
             {
                 id: user._id,
