@@ -63,6 +63,7 @@ userRoutes.get(
 userRoutes.put(
     '/updateUser/:id',
     authMiddleware,
+    adminOnly,
     updateUser
 );
 

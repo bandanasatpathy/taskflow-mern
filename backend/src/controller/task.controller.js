@@ -977,7 +977,6 @@ const updateTask = async (req, res) => {
 
         await task.save();
 
-
         return res.status(200).json({
 
             status: "success",
@@ -1230,7 +1229,11 @@ const completeTask = async (req, res) => {
 
 
         await task.save();
-
+        await task.populate([
+            { path: "assignedBy", select: "name email" },
+            { path: "assignedTo", select: "name email" },
+            { path: "project", select: "name status" }
+        ]);
 
         return res.status(200).json({
 
