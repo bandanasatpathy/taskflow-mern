@@ -1228,6 +1228,11 @@ const completeTask = async (req, res) => {
         }
 
 
+        task.statusHistory.push({
+            status: task.status,
+            changedBy: req.userId,
+            changedAt: new Date()
+        });
         await task.save();
         await task.populate([
             { path: "assignedBy", select: "name email" },

@@ -43,6 +43,7 @@ const Sidebar = () => {
                     <>
                         <NavLink
                             to="/admin"
+                            aria-label="Dashboard"
                             end
                             className={navLinkClass}
                         >
@@ -56,6 +57,7 @@ const Sidebar = () => {
 
                         <NavLink
                             to="/admin/employees"
+                            aria-label="Employees"
                             end
                             className={navLinkClass}
                         >
@@ -69,6 +71,7 @@ const Sidebar = () => {
 
                         <NavLink
                             to="/admin/projects"
+                            aria-label="Projects"
                             className={navLinkClass}
                         >
                             <i className="bi bi-kanban" />
@@ -84,6 +87,7 @@ const Sidebar = () => {
 
                         <NavLink
                             to="/admin/tasks"
+                            aria-label="Tasks"
                             className={navLinkClass}
                         >
                             <i className="bi bi-list-check" />
@@ -96,6 +100,7 @@ const Sidebar = () => {
 
                         <NavLink
                             to="/admin/profile-requests"
+                            aria-label="Profile Requests"
                             end
                             className={navLinkClass}
                         >
@@ -119,6 +124,7 @@ const Sidebar = () => {
                     <>
                         <NavLink
                             to="/employee"
+                            aria-label="Dashboard"
                             end
                             className={navLinkClass}
                         >
@@ -132,6 +138,7 @@ const Sidebar = () => {
 
                         <NavLink
                             to="/employee/tasks"
+                            aria-label="My Tasks"
                             className={navLinkClass}
                         >
                             <i className="bi bi-list-check" />
@@ -144,6 +151,7 @@ const Sidebar = () => {
 
                         <NavLink
                             to="/employee/projects"
+                            aria-label="My Projects"
                             className={navLinkClass}
                         >
                             <i className="bi bi-kanban" />
@@ -157,6 +165,7 @@ const Sidebar = () => {
 
                         <NavLink
                             to="/employee/profile"
+                            aria-label="Profile"
                             className={navLinkClass}
                         >
                             <i className="bi bi-person" />

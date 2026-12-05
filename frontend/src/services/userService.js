@@ -1,4 +1,5 @@
 import axios from "axios";
+import { authenticatedFetch } from "./session";
 
 const API_URL = process.env.REACT_APP_API_URL;
 // console.log("API_URL:", API_URL);
@@ -106,7 +107,7 @@ export const requestProfileUpdate = async (
     token
 ) => {
 
-    const response = await fetch(
+    const response = await authenticatedFetch(
         `${API_URL}/auth/users/requestProfileUpdate`,
         {
             method: "POST",
@@ -139,7 +140,7 @@ export const requestProfileUpdate = async (
 
 export const getProfileUpdateRequests = async (token) => {
 
-    const response = await fetch(
+    const response = await authenticatedFetch(
         `${process.env.REACT_APP_API_URL}/auth/users/profileUpdateRequests`,
         {
             method: "GET",
@@ -174,7 +175,7 @@ export const updateProfileUpdateRequestStatus = async (
     token
 ) => {
 
-    const response = await fetch(
+    const response = await authenticatedFetch(
         `${process.env.REACT_APP_API_URL}/auth/users/profileUpdateRequests/${userId}/status`,
         {
             method: "PATCH",

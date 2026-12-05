@@ -1,4 +1,5 @@
 import axios from "axios";
+import { authenticatedFetch } from "./session";
 
 const API_URL = process.env.REACT_APP_API_URL;
 
@@ -167,7 +168,7 @@ export const getTaskComments = async (
     }
 
 
-    const response = await fetch(
+    const response = await authenticatedFetch(
 
         `${API_URL}/auth/taskComments/getTaskComments/${taskId}`,
 
@@ -216,7 +217,7 @@ export const addTaskComment = async (
     }
 
 
-    const response = await fetch(
+    const response = await authenticatedFetch(
 
         `${API_URL}/auth/taskComments/addTask/${taskId}`,
 

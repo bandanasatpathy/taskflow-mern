@@ -4,6 +4,9 @@ import "bootstrap/dist/css/bootstrap.min.css";
 
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
+import { installSessionInterceptor } from "./services/session";
+
+installSessionInterceptor();
 
 const root = ReactDOM.createRoot(
   document.getElementById("root")

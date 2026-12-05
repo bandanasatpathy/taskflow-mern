@@ -29,7 +29,8 @@ test("task status response includes populated assigner and project", async (t) =
     const original = Task.findOne;
     t.after(() => { Task.findOne = original; });
     const task = {
-        status: "in-progress",
+        status: "pending",
+        statusHistory: [],
         async save() {},
         async populate(paths) {
             assert.deepEqual(paths.map((item) => item.path), ["assignedBy", "assignedTo", "project"]);
@@ -39,9 +40,16 @@ test("task status response includes populated assigner and project", async (t) =
     };
     Task.findOne = async () => task;
     const res = response();
-    await completeTask({ params: { id: "507f1f77bcf86cd799439011" }, userId: "employee" }, res);
+    const req = { params: { id: "507f1f77bcf86cd799439011" }, userId: "employee" };
+    await completeTask(req, response());
+    assert.equal(task.status, "in-progress");
+    assert.equal(task.statusHistory[0].status, "in-progress");
+    await completeTask(req, res);
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.data.status, "completed");
+    assert.equal(res.body.data.statusHistory.length, 2);
+    assert.equal(res.body.data.statusHistory[1].status, "completed");
+    assert.equal(res.body.data.statusHistory[1].changedBy, "employee");
     assert.equal(res.body.data.assignedBy.name, "Admin");
     assert.equal(res.body.data.project.name, "QA");
 });
